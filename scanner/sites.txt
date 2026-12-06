@@ -1,0 +1,7 @@
+cloudflare.com
+github.com
+google.com
+sbi.co.in
+hdfcbank.com
+icicibank.com
+nitte.edu.in

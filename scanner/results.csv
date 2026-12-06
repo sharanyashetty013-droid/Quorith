@@ -1,0 +1,8 @@
+site,status,detail
+cloudflare.com,safe,X25519MLKEM768 accepted
+github.com,old-lock,quantum-safe lock refused
+google.com,safe,X25519MLKEM768 accepted
+sbi.co.in,old-lock,quantum-safe lock refused
+hdfcbank.com,safe,X25519MLKEM768 accepted
+icicibank.com,old-lock,quantum-safe lock refused
+nitte.edu.in,old-lock,quantum-safe lock refused
