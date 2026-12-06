@@ -1,8 +1,101 @@
 site,status,detail
-cloudflare.com,safe,X25519MLKEM768 accepted
-github.com,old-lock,quantum-safe lock refused
-google.com,safe,X25519MLKEM768 accepted
 sbi.co.in,old-lock,quantum-safe lock refused
 hdfcbank.com,safe,X25519MLKEM768 accepted
 icicibank.com,old-lock,quantum-safe lock refused
-nitte.edu.in,old-lock,quantum-safe lock refused
+axisbank.com,safe,X25519MLKEM768 accepted
+kotak.com,old-lock,quantum-safe lock refused
+bankofbaroda.in,old-lock,quantum-safe lock refused
+pnbindia.in,old-lock,quantum-safe lock refused
+canarabank.com,safe,X25519MLKEM768 accepted
+unionbankofindia.co.in,error,dial tcp 115.124.113.174:443: i/o timeout
+indianbank.in,old-lock,quantum-safe lock refused
+bankofindia.co.in,safe,X25519MLKEM768 accepted
+idfcfirstbank.com,safe,X25519MLKEM768 accepted
+yesbank.in,safe,X25519MLKEM768 accepted
+indusind.com,safe,X25519MLKEM768 accepted
+federalbank.co.in,old-lock,quantum-safe lock refused
+karnatakabank.com,safe,X25519MLKEM768 accepted
+canfinhomes.com,safe,X25519MLKEM768 accepted
+rblbank.com,safe,X25519MLKEM768 accepted
+bandhanbank.com,old-lock,quantum-safe lock refused
+southindianbank.com,safe,X25519MLKEM768 accepted
+csb.co.in,error,"tls: failed to verify certificate: x509: certificate is valid for www.csb.bank.in, csb.bank.in, not csb.co.in"
+dcbbank.com,old-lock,quantum-safe lock refused
+jkbank.com,old-lock,quantum-safe lock refused
+ucobank.com,safe,X25519MLKEM768 accepted
+centralbankofindia.co.in,error,dial tcp: lookup centralbankofindia.co.in: no such host
+iob.in,safe,X25519MLKEM768 accepted
+bankofmaharashtra.in,error,dial tcp: lookup bankofmaharashtra.in: no such host
+punjabandsindbank.co.in,error,dial tcp: lookup punjabandsindbank.co.in: no such host
+aubank.in,safe,X25519MLKEM768 accepted
+equitasbank.com,safe,X25519MLKEM768 accepted
+idbibank.in,old-lock,quantum-safe lock refused
+hsbc.co.in,safe,X25519MLKEM768 accepted
+npci.org.in,safe,X25519MLKEM768 accepted
+rbi.org.in,safe,X25519MLKEM768 accepted
+phonepe.com,safe,X25519MLKEM768 accepted
+paytm.com,safe,X25519MLKEM768 accepted
+razorpay.com,safe,X25519MLKEM768 accepted
+zerodha.com,safe,X25519MLKEM768 accepted
+groww.in,safe,X25519MLKEM768 accepted
+upstox.com,safe,X25519MLKEM768 accepted
+billdesk.com,old-lock,quantum-safe lock refused (checked www.billdesk.com)
+nseindia.com,safe,X25519MLKEM768 accepted
+bseindia.com,safe,X25519MLKEM768 accepted
+sebi.gov.in,old-lock,quantum-safe lock refused
+india.gov.in,old-lock,quantum-safe lock refused
+digilocker.gov.in,old-lock,quantum-safe lock refused
+uidai.gov.in,old-lock,quantum-safe lock refused
+incometax.gov.in,safe,X25519MLKEM768 accepted (checked www.incometax.gov.in)
+irctc.co.in,old-lock,quantum-safe lock refused
+epfindia.gov.in,old-lock,quantum-safe lock refused (checked www.epfindia.gov.in)
+mygov.in,old-lock,quantum-safe lock refused
+passportindia.gov.in,old-lock,quantum-safe lock refused
+parivahan.gov.in,old-lock,quantum-safe lock refused
+gst.gov.in,old-lock,quantum-safe lock refused
+eci.gov.in,safe,X25519MLKEM768 accepted
+nic.in,safe,X25519MLKEM768 accepted (checked www.nic.in)
+meity.gov.in,old-lock,quantum-safe lock refused
+pmindia.gov.in,old-lock,quantum-safe lock refused
+mha.gov.in,old-lock,quantum-safe lock refused
+umang.gov.in,safe,X25519MLKEM768 accepted
+pmjay.gov.in,error,dial tcp 14.143.233.34:443: i/o timeout
+nta.ac.in,old-lock,quantum-safe lock refused
+ugc.gov.in,safe,X25519MLKEM768 accepted (checked www.ugc.gov.in)
+aicte-india.org,error,dial tcp 125.17.136.10:443: connectex: No connection could be made because the target machine actively refused it.
+cbse.gov.in,old-lock,quantum-safe lock refused
+indiapost.gov.in,safe,X25519MLKEM768 accepted
+trai.gov.in,old-lock,quantum-safe lock refused
+cert-in.org.in,old-lock,quantum-safe lock refused
+karnataka.gov.in,old-lock,quantum-safe lock refused
+kerala.gov.in,safe,X25519MLKEM768 accepted
+iisc.ac.in,old-lock,quantum-safe lock refused
+iitb.ac.in,old-lock,quantum-safe lock refused (checked www.iitb.ac.in)
+iitd.ac.in,old-lock,quantum-safe lock refused
+nitk.ac.in,old-lock,quantum-safe lock refused
+iitm.ac.in,old-lock,quantum-safe lock refused (checked www.iitm.ac.in)
+iitk.ac.in,old-lock,quantum-safe lock refused
+iitkgp.ac.in,old-lock,quantum-safe lock refused (checked www.iitkgp.ac.in)
+iitr.ac.in,old-lock,quantum-safe lock refused
+iitg.ac.in,safe,X25519MLKEM768 accepted
+iith.ac.in,old-lock,quantum-safe lock refused
+nitt.edu,safe,X25519MLKEM768 accepted
+nitw.ac.in,old-lock,quantum-safe lock refused
+bits-pilani.ac.in,old-lock,quantum-safe lock refused
+vit.ac.in,old-lock,quantum-safe lock refused
+manipal.edu,safe,X25519MLKEM768 accepted
+srmist.edu.in,old-lock,quantum-safe lock refused
+du.ac.in,safe,X25519MLKEM768 accepted
+jnu.ac.in,old-lock,quantum-safe lock refused
+aiims.edu,old-lock,quantum-safe lock refused
+apollohospitals.com,old-lock,quantum-safe lock refused
+fortishealthcare.com,safe,X25519MLKEM768 accepted
+manipalhospitals.com,safe,X25519MLKEM768 accepted (checked www.manipalhospitals.com)
+narayanahealth.org,old-lock,quantum-safe lock refused
+maxhealthcare.in,safe,X25519MLKEM768 accepted
+jio.com,old-lock,quantum-safe lock refused
+airtel.in,old-lock,quantum-safe lock refused
+licindia.in,safe,X25519MLKEM768 accepted
+flipkart.com,old-lock,quantum-safe lock refused
+amazon.in,old-lock,quantum-safe lock refused
+makemytrip.com,old-lock,quantum-safe lock refused

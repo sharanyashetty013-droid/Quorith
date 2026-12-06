@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const timeout = 5 * time.Second
+const timeout = 10 * time.Second
 
 type result struct {
 	site, status, detail string
@@ -39,7 +39,8 @@ func isTimeout(err error) bool {
 	return errors.As(err, &ne) && ne.Timeout()
 }
 
-func check(host string) result {
+// checkOne judges a single hostname.
+func checkOne(host string) result {
 	// 1. Normal handshake. If this fails we cannot judge the site.
 	if err := dial(host, tls.VersionTLS12, nil); err != nil {
 		return result{host, "error", err.Error()}
@@ -53,6 +54,20 @@ func check(host string) result {
 		return result{host, "error", "timeout on quantum-safe check"}
 	}
 	return result{host, "old-lock", "quantum-safe lock refused"}
+}
+
+// check tries the site as written. If that errors, it tries www. + site.
+func check(host string) result {
+	r := checkOne(host)
+	if r.status == "error" && !strings.HasPrefix(host, "www.") {
+		r2 := checkOne("www." + host)
+		if r2.status != "error" {
+			r2.site = host
+			r2.detail += " (checked www." + host + ")"
+			return r2
+		}
+	}
+	return r
 }
 
 func readSites(path string) ([]string, error) {

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quorith: how many Indian sites use a quantum-safe lock?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #edf1f5;
+    --ink: #17233b;
+    --muted: #55627a;
+    --line: #c9d2de;
+    --safe: #1e8e5a;
+    --old: #e3a008;
+    --err: #9aa5b4;
+    --font: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--font); font-size: 17px; line-height: 1.55;
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 56px 24px 80px; }
+  h1 { font-size: clamp(34px, 6vw, 62px); line-height: 1.04; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 18px; max-width: 16ch; }
+  h2 { font-size: 26px; font-weight: 600; margin: 0 0 6px; letter-spacing: -0.01em; }
+  p { margin: 0 0 12px; max-width: 62ch; }
+  .lede { font-size: 19px; color: var(--muted); }
+  section { margin-top: 72px; }
+  .sub { color: var(--muted); margin-bottom: 24px; }
+
+  /* the 100-site grid */
+  .waffle { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; max-width: 520px; margin: 28px 0 12px; }
+  .cell {
+    aspect-ratio: 1; border: 0; border-radius: 4px; padding: 0; cursor: pointer;
+    background: var(--err);
+  }
+  .cell.s { background: var(--safe); }
+  .cell.o { background: var(--old); }
+  .cell.e { background: repeating-linear-gradient(45deg, #b9c1cc 0 4px, #e3e8ee 4px 8px); }
+  .cell:hover, .cell:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
+  .readout { min-height: 28px; font-weight: 600; }
+  .readout span { font-weight: 400; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 15px; color: var(--muted); margin-top: 6px; }
+  .legend i { display: inline-block; width: 13px; height: 13px; border-radius: 3px; margin-right: 7px; vertical-align: -2px; }
+  .legend .s { background: var(--safe); } .legend .o { background: var(--old); }
+  .legend .e { background: repeating-linear-gradient(45deg, #b9c1cc 0 3px, #e3e8ee 3px 6px); }
+
+  /* group bars */
+  .row { display: grid; grid-template-columns: 170px 1fr 120px; gap: 14px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
+  .row:last-child { border-bottom: 1px solid var(--line); }
+  .row b { font-weight: 600; }
+  .row small { color: var(--muted); display: block; font-size: 14px; }
+  .bar { display: flex; height: 22px; border-radius: 4px; overflow: hidden; background: var(--line); }
+  .bar div.s { background: var(--safe); } .bar div.o { background: var(--old); }
+  .bar div.e { background: repeating-linear-gradient(45deg, #b9c1cc 0 4px, #e3e8ee 4px 8px); }
+  .pct { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .pct small { font-weight: 400; }
+
+  /* table */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .filters button {
+    font: inherit; font-size: 15px; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+    border: 1.5px solid var(--ink); background: transparent; color: var(--ink);
+  }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .filters button:focus-visible { outline: 3px solid var(--safe); outline-offset: 2px; }
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; }
+  th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-weight: 600; color: var(--muted); font-size: 14px; }
+  .tag { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .tag.s { background: #d6efe2; color: #0f5c3a; }
+  .tag.o { background: #fbebc0; color: #6b4a00; }
+  .tag.e { background: #e3e8ee; color: #3d4757; }
+
+  .notes { border-left: 4px solid var(--ink); padding-left: 18px; }
+  .notes p { margin-bottom: 8px; }
+  footer { margin-top: 64px; color: var(--muted); font-size: 15px; }
+  a { color: var(--ink); }
+
+  @media (max-width: 640px) {
+    .row { grid-template-columns: 1fr; gap: 6px; }
+    .pct { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="headline">Loading the results…</h1>
+  <p class="lede" id="lede"></p>
+
+  <div class="waffle" id="waffle" role="list" aria-label="One square per site checked"></div>
+  <div class="readout" id="readout" aria-live="polite">Point at a square to see the site.</div>
+  <div class="legend">
+    <span><i class="s"></i>Quantum-safe lock</span>
+    <span><i class="o"></i>Old lock, not migrated yet</span>
+    <span><i class="e"></i>Could not be checked</span>
+  </div>
+
+  <section>
+    <h2>Which kinds of sites are ready?</h2>
+    <p class="sub">Percentages count only the sites that could be checked.</p>
+    <div id="groups"></div>
+  </section>
+
+  <section>
+    <h2>Every site checked</h2>
+    <div class="filters" id="filters"></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Site</th><th>Group</th><th>Result</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="notes">
+    <h2>How to read this</h2>
+    <p><b>Old lock does not mean hacked.</b> It means the site has not yet switched on the new lock (X25519MLKEM768) that resists future quantum computers.</p>
+    <p><b>Why it matters:</b> attackers can save encrypted traffic today and open it later, once quantum computers are strong enough. This is called harvest now, decrypt later.</p>
+    <p><b>This is a sample, not a full survey.</b> The 100 sites were picked by hand. Results are from one scan on 6 December 2026 and a site can change at any time. Sites that blocked the scan or did not answer are marked "could not be checked", never "unsafe".</p>
+  </section>
+
+  <footer>
+    Made with Quorith, an open-source Firefox extension and scanner. It collects no data. Provided as is, no guarantees.
+  </footer>
+</main>
+
+<script>
+// Scan results from scanner/results.csv (6 Dec 2026). Format: group site status
+// status: s = quantum-safe, o = old lock, e = could not be checked
+const RAW = `
+banks sbi.co.in o
+banks hdfcbank.com s
+banks icicibank.com o
+banks axisbank.com s
+banks kotak.com o
+banks bankofbaroda.in o
+banks pnbindia.in o
+banks canarabank.com s
+banks unionbankofindia.co.in e
+banks indianbank.in o
+banks bankofindia.co.in s
+banks idfcfirstbank.com s
+banks yesbank.in s
+banks indusind.com s
+banks federalbank.co.in o
+banks karnatakabank.com s
+banks canfinhomes.com s
+banks rblbank.com s
+banks bandhanbank.com o
+banks southindianbank.com s
+banks csb.co.in e
+banks dcbbank.com o
+banks jkbank.com o
+banks ucobank.com s
+banks centralbankofindia.co.in e
+banks iob.in s
+banks bankofmaharashtra.in e
+banks punjabandsindbank.co.in e
+banks aubank.in s
+banks equitasbank.com s
+banks idbibank.in o
+banks hsbc.co.in s
+pay npci.org.in s
+pay rbi.org.in s
+pay phonepe.com s
+pay paytm.com s
+pay razorpay.com s
+pay zerodha.com s
+pay groww.in s
+pay upstox.com s
+pay billdesk.com o
+pay nseindia.com s
+pay bseindia.com s
+pay sebi.gov.in o
+gov india.gov.in o
+gov digilocker.gov.in o
+gov uidai.gov.in o
+gov incometax.gov.in s
+gov irctc.co.in o
+gov epfindia.gov.in o
+gov mygov.in o
+gov passportindia.gov.in o
+gov parivahan.gov.in o
+gov gst.gov.in o
+gov eci.gov.in s
+gov nic.in s
+gov meity.gov.in o
+gov pmindia.gov.in o
+gov mha.gov.in o
+gov umang.gov.in s
+gov pmjay.gov.in e
+gov nta.ac.in o
+gov ugc.gov.in s
+gov aicte-india.org e
+gov cbse.gov.in o
+gov indiapost.gov.in s
+gov trai.gov.in o
+gov cert-in.org.in o
+gov karnataka.gov.in o
+gov kerala.gov.in s
+edu iisc.ac.in o
+edu iitb.ac.in o
+edu iitd.ac.in o
+edu nitk.ac.in o
+edu iitm.ac.in o
+edu iitk.ac.in o
+edu iitkgp.ac.in o
+edu iitr.ac.in o
+edu iitg.ac.in s
+edu iith.ac.in o
+edu nitt.edu s
+edu nitw.ac.in o
+edu bits-pilani.ac.in o
+edu vit.ac.in o
+edu manipal.edu s
+edu srmist.edu.in o
+edu du.ac.in s
+edu jnu.ac.in o
+health aiims.edu o
+health apollohospitals.com o
+health fortishealthcare.com s
+health manipalhospitals.com s
+health narayanahealth.org o
+health maxhealthcare.in s
+other jio.com o
+other airtel.in o
+other licindia.in s
+other flipkart.com o
+other amazon.in o
+other makemytrip.com o
+`;
+
+const GROUPS = {
+  banks: "Banks", pay: "Payments and markets", gov: "Government",
+  edu: "Colleges", health: "Hospitals", other: "Telecom, insurance, apps"
+};
+const LABEL = { s: "Quantum-safe", o: "Old lock", e: "Could not check" };
+
+const data = RAW.trim().split("\n").map(l => {
+  const [g, site, st] = l.trim().split(/\s+/);
+  return { g, site, st };
+});
+const count = (arr, st) => arr.filter(d => d.st === st).length;
+const S = count(data, "s"), O = count(data, "o"), E = count(data, "e");
+const judged = S + O;
+
+document.getElementById("headline").textContent =
+  `${S} of ${data.length} Indian sites already use a quantum-safe lock`;
+document.getElementById("lede").textContent =
+  `${O} still use the old lock and have not migrated yet. ${E} could not be checked. ` +
+  `Of the ${judged} we could judge, ${Math.round(S / judged * 100)}% are ready.`;
+
+// 100-site grid
+const waffle = document.getElementById("waffle");
+const readout = document.getElementById("readout");
+data.forEach(d => {
+  const b = document.createElement("button");
+  b.className = "cell " + d.st;
+  b.type = "button";
+  b.setAttribute("role", "listitem");
+  b.setAttribute("aria-label", d.site + ": " + LABEL[d.st]);
+  const show = () => { readout.innerHTML = d.site + " <span>" + LABEL[d.st] + ", " + GROUPS[d.g] + "</span>"; };
+  b.addEventListener("mouseenter", show);
+  b.addEventListener("focus", show);
+  b.addEventListener("click", show);
+  waffle.appendChild(b);
+});
+
+// group bars
+const groupsEl = document.getElementById("groups");
+Object.keys(GROUPS).forEach(g => {
+  const items = data.filter(d => d.g === g);
+  const s = count(items, "s"), o = count(items, "o"), e = count(items, "e");
+  const j = s + o;
+  const row = document.createElement("div");
+  row.className = "row";
+  row.innerHTML =
+    `<div><b>${GROUPS[g]}</b><small>${items.length} sites</small></div>` +
+    `<div class="bar" role="img" aria-label="${s} safe, ${o} old lock, ${e} could not be checked">` +
+      `<div class="s" style="width:${s / items.length * 100}%"></div>` +
+      `<div class="o" style="width:${o / items.length * 100}%"></div>` +
+      `<div class="e" style="width:${e / items.length * 100}%"></div></div>` +
+    `<div class="pct">${j ? Math.round(s / j * 100) + "%" : "n/a"} <small>ready (${s} of ${j})</small></div>`;
+  groupsEl.appendChild(row);
+});
+
+// table with filters
+const rowsEl = document.getElementById("rows");
+const filtersEl = document.getElementById("filters");
+let current = "all";
+function render() {
+  rowsEl.innerHTML = "";
+  data.filter(d => current === "all" || d.st === current).forEach(d => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${d.site}</td><td>${GROUPS[d.g]}</td><td><span class="tag ${d.st}">${LABEL[d.st]}</span></td>`;
+    rowsEl.appendChild(tr);
+  });
+  [...filtersEl.children].forEach(b => b.setAttribute("aria-pressed", b.dataset.f === current));
+}
+[["all", `All (${data.length})`], ["s", `Quantum-safe (${S})`], ["o", `Old lock (${O})`], ["e", `Could not check (${E})`]]
+  .forEach(([f, text]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.f = f; b.textContent = text;
+    b.addEventListener("click", () => { current = f; render(); });
+    filtersEl.appendChild(b);
+  });
+render();
+</script>
+</body>
+</html>
