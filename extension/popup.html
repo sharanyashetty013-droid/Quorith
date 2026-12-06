@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { width: 290px; margin: 0; padding: 14px; font: 14px sans-serif; }
+    #card { padding: 12px; border-radius: 8px; color: #fff; margin-bottom: 10px; }
+    #title { font-size: 16px; font-weight: bold; margin-bottom: 6px; }
+    .safe { background: #2e7d32; }
+    .old { background: #f9a825; color: #000 !important; }
+    .insecure { background: #c62828; }
+    .unknown { background: #616161; }
+    small { color: #555; display: block; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div id="card" class="unknown">
+    <div id="title">Checking...</div>
+    <div id="text"></div>
+  </div>
+  <div id="host"></div>
+  <div id="lock"></div>
+  <hr>
+  <label><input type="checkbox" id="strict"> Strict mode (block password boxes on old-lock sites)</label>
+  <small>Quorith collects nothing. Everything stays in your browser. Provided as is, no guarantees.</small>
+  <script src="popup.js"></script>
+</body>
+</html>
