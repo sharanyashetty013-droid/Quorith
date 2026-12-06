@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/http"
 	"os"
 	"strings"
 	"sync"
@@ -15,11 +16,12 @@ import (
 
 const timeout = 10 * time.Second
 
+const userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:132.0) Gecko/20100101 Firefox/132.0"
+
 type result struct {
 	site, status, detail string
 }
 
-// dial tries one TLS handshake with the given settings.
 func dial(host string, minVersion uint16, curves []tls.CurveID) error {
 	d := &net.Dialer{Timeout: timeout}
 	cfg := &tls.Config{ServerName: host, MinVersion: minVersion}
@@ -39,13 +41,10 @@ func isTimeout(err error) bool {
 	return errors.As(err, &ne) && ne.Timeout()
 }
 
-// checkOne judges a single hostname.
 func checkOne(host string) result {
-	// 1. Normal handshake. If this fails we cannot judge the site.
 	if err := dial(host, tls.VersionTLS12, nil); err != nil {
 		return result{host, "error", err.Error()}
 	}
-	// 2. Handshake that allows ONLY the quantum-safe lock.
 	err := dial(host, tls.VersionTLS13, []tls.CurveID{tls.X25519MLKEM768})
 	if err == nil {
 		return result{host, "safe", "X25519MLKEM768 accepted"}
@@ -56,16 +55,44 @@ func checkOne(host string) result {
 	return result{host, "old-lock", "quantum-safe lock refused"}
 }
 
-// check tries the site as written. If that errors, it tries www. + site.
-func check(host string) result {
-	r := checkOne(host)
-	if r.status == "error" && !strings.HasPrefix(host, "www.") {
-		r2 := checkOne("www." + host)
-		if r2.status != "error" {
-			r2.site = host
-			r2.detail += " (checked www." + host + ")"
-			return r2
+func landingHost(host string) string {
+	client := &http.Client{Timeout: timeout}
+	tries := []string{host}
+	if !strings.HasPrefix(host, "www.") {
+		tries = append(tries, "www."+host)
+	}
+	for _, h := range tries {
+		req, err := http.NewRequest("GET", "https://"+h, nil)
+		if err != nil {
+			continue
 		}
+		req.Header.Set("User-Agent", userAgent)
+		resp, err := client.Do(req)
+		if err != nil {
+			continue
+		}
+		resp.Body.Close()
+		return resp.Request.URL.Hostname()
+	}
+	return host
+}
+
+func check(host string) result {
+	final := landingHost(host)
+	if strings.Contains(final, "perfdrive.com") {
+		return result{host, "error", "blocked the scan with a bot check (landed on " + final + ")"}
+	}
+	r := checkOne(final)
+	if r.status == "error" && !strings.HasPrefix(final, "www.") {
+		r2 := checkOne("www." + final)
+		if r2.status != "error" {
+			r = r2
+			final = "www." + final
+		}
+	}
+	r.site = host
+	if final != host {
+		r.detail += " (landed on " + final + ")"
 	}
 	return r
 }
@@ -108,7 +135,7 @@ func main() {
 
 	results := make([]result, len(sites))
 	var wg sync.WaitGroup
-	sem := make(chan struct{}, 10) // 10 sites at a time
+	sem := make(chan struct{}, 10)
 	for i, s := range sites {
 		wg.Add(1)
 		sem <- struct{}{}

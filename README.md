@@ -29,7 +29,7 @@ Attackers can save encrypted traffic today and open it once quantum computers ex
 
 ## India results
 
-**41 of 100** Indian sites (banks, government, colleges, hospitals, apps) use the quantum-safe lock. [Full report](https://sharanyashetty013-droid.github.io/Quorith/)
+**52 of 100** Indian sites (banks, government, colleges, hospitals, apps) use the quantum-safe lock. 39 still use the old lock, and 9 could not be checked. [Full report](https://sharanyashetty013-droid.github.io/Quorith/)
 
 ## Try it
 
@@ -46,6 +46,7 @@ go run . sites.txt results.csv
 
 - Collects nothing. No server, no tracking.
 - The 100 sites are a hand-picked sample, from one scan on 6 Dec 2026.
+- Old lock does not mean hacked. A site we could not check is never counted as unsafe.
 - Checks the key exchange only, not certificate signatures.
 - Firefox only for now. Chrome is planned.
 
