@@ -2,16 +2,22 @@
   "manifest_version": 2,
   "name": "Quorith",
   "version": "0.1.0",
-  "description": "Shows if a website uses the new quantum-safe lock (ML-KEM).",
+  "description": "Shows if a website uses the new quantum-safe lock (ML-KEM) and warns you before you type a password on one that does not.",
+  "icons": { "48": "icon.svg", "96": "icon.svg" },
   "permissions": ["webRequest", "webRequestBlocking", "tabs", "storage", "<all_urls>"],
   "background": { "scripts": ["background.js"] },
-  "browser_action": { "default_title": "Quorith", "default_popup": "popup.html" },
+  "browser_action": {
+    "default_title": "Quorith",
+    "default_icon": "icon.svg",
+    "default_popup": "popup.html"
+  },
   "content_scripts": [
     { "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_idle" }
   ],
   "browser_specific_settings": {
     "gecko": {
       "id": "quorith@sharanyashetty013-droid",
+      "strict_min_version": "140.0",
       "data_collection_permissions": { "required": ["none"] }
     }
   }

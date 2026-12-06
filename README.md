@@ -6,7 +6,7 @@
 A Firefox extension that tells you, and a scanner that checked 100 Indian sites.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Firefox](https://img.shields.io/badge/Firefox-132%2B-FF7139?logo=firefoxbrowser&logoColor=white)](#try-it)
+[![Firefox](https://img.shields.io/badge/Firefox-140%2B-FF7139?logo=firefoxbrowser&logoColor=white)](#try-it)
 
 [**See the India results**](https://sharanyashetty013-droid.github.io/Quorith/)
 
@@ -33,7 +33,7 @@ Attackers can save encrypted traffic today and open it once quantum computers ex
 
 ## Try it
 
-**Extension** (Firefox 132 or newer): open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, pick `extension/manifest.json`.
+**Extension** (Firefox 140 or newer): open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, pick `extension/manifest.json`.
 
 **Scanner** (Go 1.24 or newer):
 
